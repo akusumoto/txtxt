@@ -14,7 +14,12 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
     private let scrollView: NSScrollView
     private let lineNumbers: LineNumberRulerView
     private var textView: NSTextView { scrollView.documentView as! NSTextView }
-    private let preview = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+    private let imageHandler = LocalImageSchemeHandler()
+    private lazy var preview: WKWebView = {
+        let configuration = WKWebViewConfiguration()
+        configuration.setURLSchemeHandler(imageHandler, forURLScheme: LocalImageSchemeHandler.scheme)
+        return WKWebView(frame: .zero, configuration: configuration)
+    }()
     private let findField = NSSearchField()
     private let findBar = NSVisualEffectView()
     private let statusLabel = NSTextField(labelWithString: "")
@@ -253,7 +258,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
         preview.isHidden = !isPreviewing
         if !isPreviewing { findBar.isHidden = true }
         if isPreviewing {
-            preview.loadHTMLString(MarkdownRenderer.page(from: text), baseURL: txtxtDocument?.fileURL?.deletingLastPathComponent())
+            imageHandler.directory = txtxtDocument?.fileURL?.deletingLastPathComponent()
+            preview.loadHTMLString(MarkdownRenderer.page(from: text), baseURL: LocalImageSchemeHandler.baseURL)
             window?.makeFirstResponder(preview)
         } else {
             window?.makeFirstResponder(textView)

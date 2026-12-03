@@ -28,6 +28,18 @@ struct MarkdownRendererTests {
         #expect(html.contains("<p>hi</p>"))
     }
 
+    @Test func keepsBreakTagsInTableCells() {
+        let html = MarkdownRenderer.htmlBody(from: "| a | b |\n|---|---|\n| x<br>y | z<br/>w |\n")
+        #expect(html.contains("x<br />y"))
+        #expect(html.contains("z<br />w"))
+    }
+
+    @Test func leavesBreakTagsInCodeAlone() {
+        let html = MarkdownRenderer.htmlBody(from: "`a<br>b`\n\n```\nc<br>d\n```\n")
+        #expect(html.contains("a&lt;br&gt;b"))
+        #expect(html.contains("c&lt;br&gt;d"))
+    }
+
     @Test func rendersJapanese() {
         #expect(MarkdownRenderer.htmlBody(from: "## 見出し").contains("<h2>見出し</h2>"))
     }

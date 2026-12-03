@@ -165,5 +165,3 @@ txtxt/
 - Syntax highlighting for common file types.
 - Word wrap toggle, a persistent font size setting.
 - Live-updating preview / split view.
-- Local images in the Markdown preview (`WKWebView` can't read files next
-  to the document yet).
